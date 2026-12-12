@@ -7,7 +7,7 @@ export MSYS_NO_PATHCONV=1   # Git Bash : ne pas transformer les chemins Linux
 
 kc() { docker compose exec -T keycloak /opt/keycloak/bin/kcadm.sh "$@"; }
 
-kc config credentials --server http://localhost:8080 --realm master \
+kc config credentials --server http://localhost:8080/auth --realm master \
   --user admin --password "$KEYCLOAK_ADMIN_PASSWORD"
 
 creer() { # identifiant prénom nom rôle mot_de_passe
