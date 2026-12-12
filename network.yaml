@@ -1,0 +1,6 @@
+networks:
+  frontend:            # ce qui est joignable depuis l'extérieur (nginx)
+  backend:
+    internal: true     # aucun accès vers ou depuis Internet : bases, Kafka
+  monitoring:
+    internal: true     # Prometheus et les services qu'il surveille
