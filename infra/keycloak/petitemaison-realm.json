@@ -1,0 +1,68 @@
+{
+  "realm": "petitemaison",
+  "displayName": "La Petite Maison de l'Épouvante",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "bruteForceProtected": true,
+  "passwordPolicy": "length(12) and digits(1) and upperCase(1) and notUsername",
+  "accessTokenLifespan": 300,
+  "roles": {
+    "realm": [
+      { "name": "membre", "description": "Inscrit à la communauté : publie et consulte les annonces, reçoit des notifications" },
+      { "name": "moderateur", "description": "Community manager : masque les annonces inappropriées" },
+      { "name": "administrateur", "description": "Équipe IT : administration de la plateforme" }
+    ]
+  },
+  "defaultRole": {
+    "name": "default-roles-petitemaison",
+    "composite": true,
+    "composites": { "realm": ["membre"] }
+  },
+  "clients": [
+    {
+      "clientId": "pme-api",
+      "name": "API de la plateforme (audience des jetons)",
+      "enabled": true,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false
+    },
+    {
+      "clientId": "pme-front",
+      "name": "Front web",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": ["https://localhost/*"],
+      "webOrigins": ["https://localhost"],
+      "attributes": { "pkce.code.challenge.method": "S256" },
+      "protocolMappers": [
+        {
+          "name": "audience-pme-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": { "included.client.audience": "pme-api", "access.token.claim": "true", "id.token.claim": "false" }
+        }
+      ]
+    },
+    {
+      "clientId": "pme-tests",
+      "name": "Tests automatisés (développement uniquement)",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "protocolMappers": [
+        {
+          "name": "audience-pme-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": { "included.client.audience": "pme-api", "access.token.claim": "true", "id.token.claim": "false" }
+        }
+      ]
+    }
+  ]
+}

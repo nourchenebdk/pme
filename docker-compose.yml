@@ -23,7 +23,7 @@ services:
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.4
-    command: start-dev
+    command: start-dev --import-realm
     restart: unless-stopped
     environment:
       KC_DB: postgres
@@ -35,6 +35,8 @@ services:
       KC_HEALTH_ENABLED: "true"
     ports:
       - "127.0.0.1:8080:8080"   # temporaire : sera remplacé par nginx en HTTPS
+    volumes:
+      - ./infra/keycloak:/opt/keycloak/data/import:ro
     networks: [frontend, backend]
     depends_on:
       postgres:
