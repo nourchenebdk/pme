@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: back-troc
+  datasource:
+    url: ${TROC_DB_URL:jdbc:postgresql://localhost:5432/troc}
+    username: ${TROC_DB_USER:troc}
+    password: ${TROC_DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  mvc:
+    problemdetails:
+      enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${JWT_JWK_SET_URI:http://keycloak:8080/auth/realms/petitemaison/protocol/openid-connect/certs}
+          issuer-uri: ${JWT_ISSUER_URI:https://localhost/auth/realms/petitemaison}
+          audiences: ${JWT_AUDIENCE:pme-api}
+
+server:
+  error:
+    include-stacktrace: never
+    include-message: always
+
+management:
+  server:
+    port: 8081
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus
