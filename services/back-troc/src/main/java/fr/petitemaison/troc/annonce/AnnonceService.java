@@ -1,5 +1,7 @@
 package fr.petitemaison.troc.annonce;
 
+import fr.petitemaison.troc.evenement.AnnoncePubliee;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
@@ -11,16 +13,23 @@ import org.springframework.web.server.ResponseStatusException;
 public class AnnonceService {
 
     private final AnnonceRepository repository;
+    private final ApplicationEventPublisher evenements;
 
-    public AnnonceService(AnnonceRepository repository) {
+    public AnnonceService(AnnonceRepository repository, ApplicationEventPublisher evenements) {
         this.repository = repository;
+        this.evenements = evenements;
     }
 
     @Transactional
     public AnnonceReponse publier(AnnonceRequete requete, String auteurId) {
         Annonce annonce = new Annonce(requete.titre(), requete.description(),
                 requete.categorie(), requete.type(), auteurId);
-        return AnnonceReponse.depuis(repository.save(annonce));
+        Annonce enregistree = repository.save(annonce);
+        // Envoyé dans Kafka seulement après le commit (voir PublicateurEvenements)
+        evenements.publishEvent(new AnnoncePubliee(enregistree.getId(), enregistree.getTitre(),
+                enregistree.getCategorie(), enregistree.getType(),
+                enregistree.getAuteurId(), enregistree.getPublieeLe()));
+        return AnnonceReponse.depuis(enregistree);
     }
 
     @Transactional(readOnly = true)

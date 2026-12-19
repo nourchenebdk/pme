@@ -1,10 +1,13 @@
 package fr.petitemaison.troc.annonce;
 
+import fr.petitemaison.troc.evenement.AnnoncePubliee;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Optional;
@@ -22,6 +25,9 @@ class AnnonceServiceTest {
     @Mock
     AnnonceRepository repository;      // fausse base de données, contrôlée par le test
 
+    @Mock
+    ApplicationEventPublisher evenements;  // faux publicateur d'événements
+
     @InjectMocks
     AnnonceService service;            // le vrai service, branché sur la fausse base
 
@@ -36,6 +42,12 @@ class AnnonceServiceTest {
         assertThat(reponse.titre()).isEqualTo("Figurine Freddy");
         assertThat(reponse.categorie()).isEqualTo(Categorie.FIGURINE);
         verify(repository).save(argThat(a -> a.getAuteurId().equals("id-alice")));
+
+        // L'événement est publié avec l'auteur et la catégorie
+        ArgumentCaptor<AnnoncePubliee> evenement = ArgumentCaptor.forClass(AnnoncePubliee.class);
+        verify(evenements).publishEvent(evenement.capture());
+        assertThat(evenement.getValue().auteurId()).isEqualTo("id-alice");
+        assertThat(evenement.getValue().categorie()).isEqualTo(Categorie.FIGURINE);
     }
 
     @Test

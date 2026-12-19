@@ -54,12 +54,15 @@ services:
       JWT_JWK_SET_URI: http://keycloak:8080/auth/realms/petitemaison/protocol/openid-connect/certs
       JWT_ISSUER_URI: https://localhost/auth/realms/petitemaison
       JWT_AUDIENCE: pme-api
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     networks: [frontend, backend]
     depends_on:
       postgres:
         condition: service_healthy
       keycloak:
         condition: service_started
+      kafka:
+        condition: service_healthy
 
   kafka:
     image: apache/kafka:4.1.0
